@@ -1,11 +1,90 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import Welcome from "../components/Welcome.astro";
+import Layout from "../layouts/Layout.astro";
 
 // Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
 // Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
 <Layout>
-	<Welcome />
+	<!-- <Welcome /> -->
+
+	<section style="margin:1.25rem 0;">
+		<h2>Deck Demo</h2>
+		<div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+			<button id="shuffleBtn">Shuffle</button>
+			<button id="drawBtn">Draw 1</button>
+			<button id="draw3Btn">Draw 3</button>
+			<button id="resetBtn">Reset</button>
+			<span id="count" style="margin-left:0.5rem;font-weight:600"></span>
+		</div>
+		<div
+			id="hand"
+			style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap"
+		>
+		</div>
+		<div id="top" style="margin-top:0.75rem;color:#666"></div>
+	</section>
+
+	<script type="module">
+		import { Deck, SUITS, RANKS } from "/lib/deck.js";
+		import { createCardElement } from "/lib/drawCards.js";
+
+		const deck = new Deck(1);
+		// deck.shuffle();
+		const shuffleBtn = document.getElementById("shuffleBtn");
+		const drawBtn = document.getElementById("drawBtn");
+		const draw3Btn = document.getElementById("draw3Btn");
+		const resetBtn = document.getElementById("resetBtn");
+		const handDiv = document.getElementById("hand");
+		const countSpan = document.getElementById("count");
+		const topDiv = document.getElementById("top");
+
+		function updateCount() {
+			countSpan.textContent = `Cards left in deck: ${deck.cards.length}`;
+		}
+
+		shuffleBtn.addEventListener("click", () => {
+			deck.shuffle();
+			updateCount();
+			topDiv.textContent = "Deck shuffled.";
+		});
+
+		drawBtn.addEventListener("click", () => {
+			const card = deck.drawCard(1);
+			if (card) {
+				const cardElement = createCardElement(card);
+				console.log(cardElement);
+				handDiv.appendChild(cardElement);
+				updateCount();
+				topDiv.textContent = `Drew 1 card: ${card.rank} of ${card.suit}`;
+			} else {
+				topDiv.textContent = "No cards left to draw.";
+			}
+		});
+
+		draw3Btn.addEventListener("click", () => {
+			const cards = deck.drawCards(3);
+			if (cards.length > 0) {
+				cards.forEach((card) => {
+					const cardElement = createCardElement(card);
+					handDiv.appendChild(cardElement);
+				});
+				updateCount();
+				topDiv.textContent = `Drew ${cards.length} cards.`;
+			} else {
+				topDiv.textContent = "No cards left to draw.";
+			}
+		});
+
+		resetBtn.addEventListener("click", () => {
+			deck.resetDeck();
+			// deck.shuffle();
+			handDiv.innerHTML = "";
+			updateCount();
+			topDiv.textContent = "Deck reset and shuffled.";
+		});
+
+		updateCount();
+	</script>
 </Layout>
